@@ -1,0 +1,628 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>HR Dashboard 2026 — Đất Xanh Miền Trung</title>
+<style>
+:root{
+  --alpha:#185FA5;--alpha-bg:#E8F2FB;
+  --cb:#3B6D11;--cb-bg:#EBF4DE;
+  --dp:#854F0B;--dp-bg:#FBF0DC;
+  --hue:#533AB7;--hue-bg:#EEEDFE;
+  --pos:#27500A;--neg:#A32D2D;--warn:#633806;
+  --border:#E5E5E3;--surf:#F6F5F2;
+  --font:system-ui,-apple-system,'Segoe UI',sans-serif;
+  --r:10px;
+}
+*{box-sizing:border-box;margin:0;padding:0;}
+body{font-family:var(--font);background:var(--surf);color:#1a1a18;font-size:14px;}
+.topbar{background:#fff;border-bottom:1px solid var(--border);padding:10px 22px;
+  display:flex;align-items:center;justify-content:space-between;
+  position:sticky;top:0;z-index:300;flex-wrap:wrap;gap:10px;}
+.brand{display:flex;align-items:center;gap:10px;}
+.bi{width:34px;height:34px;background:var(--alpha-bg);border-radius:8px;display:grid;place-items:center;font-size:18px;}
+.bn{font-weight:600;font-size:13px;color:var(--alpha);}
+.bs{font-size:11px;color:#aaa;margin-top:1px;}
+.tbr{display:flex;align-items:center;gap:10px;flex-wrap:wrap;}
+.tbr label{font-size:12px;color:#888;font-weight:500;}
+.kysel{font-size:13px;padding:5px 10px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;min-width:165px;font-family:var(--font);}
+.pill{background:var(--alpha-bg);color:#0C447C;font-size:11px;padding:4px 13px;border-radius:99px;font-weight:600;white-space:nowrap;}
+.rbtn{font-size:12px;padding:5px 11px;border:1px solid #ddd;border-radius:7px;background:#fff;cursor:pointer;color:#555;font-family:var(--font);}
+.rbtn:hover{background:#f5f4f1;}
+.loader{display:flex;flex-direction:column;align-items:center;justify-content:center;min-height:60vh;gap:14px;color:#888;}
+.spinner{width:36px;height:36px;border:3px solid #e5e5e3;border-top-color:var(--alpha);border-radius:50%;animation:spin .8s linear infinite;}
+@keyframes spin{to{transform:rotate(360deg)}}
+.errbox{background:#FDECEA;border:1px solid #F5C2BF;border-radius:var(--r);padding:20px 24px;max-width:520px;margin:40px auto;color:#7B1D1D;line-height:1.75;font-size:13px;}
+.errbox h3{font-size:14px;margin-bottom:8px;}
+.page{max-width:1280px;margin:0 auto;padding:14px 16px;}
+.tabs{display:flex;background:#eae9e6;border-radius:9px;padding:3px;width:fit-content;gap:2px;margin-bottom:14px;}
+.tab{border:none;background:transparent;padding:6px 18px;font-size:13px;cursor:pointer;border-radius:7px;color:#666;transition:all .15s;font-family:var(--font);}
+.tab.on{background:#fff;color:#1a1a18;font-weight:500;box-shadow:0 1px 4px rgba(0,0,0,.09);}
+.s{background:#fff;border-radius:var(--r);border:1px solid var(--border);padding:16px 18px;margin-bottom:12px;}
+.st{font-size:10.5px;font-weight:600;color:#aaa;letter-spacing:.07em;text-transform:uppercase;margin-bottom:13px;}
+.strow{display:flex;align-items:center;justify-content:space-between;margin-bottom:13px;}
+hr.d{border:none;border-top:1px solid #f0f0ee;margin:10px 0;}
+.kg{display:grid;grid-template-columns:repeat(auto-fit,minmax(128px,1fr));gap:10px;}
+.kc{background:var(--surf);border-radius:8px;padding:12px 14px;}
+.kl{font-size:11px;color:#999;margin-bottom:4px;line-height:1.4;}
+.kv{font-size:23px;font-weight:500;line-height:1;}
+.ks{font-size:11px;color:#bbb;margin-top:3px;}
+.pos{color:var(--pos)}.neg{color:var(--neg)}.warn{color:var(--warn)}
+.badge{display:inline-block;font-size:11px;padding:3px 10px;border-radius:99px;font-weight:600;}
+.bi2{background:var(--alpha-bg);color:#0C447C;}.bp{background:#EBF4DE;color:#27500A;}.bn2{background:#FDECEA;color:#7B1D1D;}
+.sg{display:grid;grid-template-columns:repeat(auto-fit,minmax(200px,1fr));gap:10px;}
+.sc{border-radius:9px;padding:13px 15px;border:1px solid var(--border);background:#fff;}
+.sn{font-size:12px;font-weight:600;margin-bottom:8px;display:flex;align-items:center;gap:6px;}
+.sd{width:8px;height:8px;border-radius:50%;flex-shrink:0;}
+.sr{display:flex;justify-content:space-between;font-size:12px;color:#999;margin-bottom:5px;}
+.sr b{color:#1a1a18;font-weight:500;}
+.brow{display:flex;align-items:center;gap:8px;margin-bottom:6px;}
+.blbl{width:90px;text-align:right;font-size:11px;color:#999;flex-shrink:0;white-space:nowrap;overflow:hidden;text-overflow:ellipsis;}
+.btrk{flex:1;background:#F0EFED;border-radius:4px;height:18px;overflow:hidden;}
+.bfl{height:100%;border-radius:4px;display:flex;align-items:center;padding-left:6px;font-size:10px;color:#fff;font-weight:600;min-width:3px;transition:width .4s;}
+.bval{margin-left:6px;font-size:12px;font-weight:500;color:#1a1a18;width:24px;}
+.bneg2{margin-left:3px;font-size:11px;color:var(--neg);width:28px;}
+.bnote{font-size:10px;color:#ccc;margin-left:3px;}
+.tbl{width:100%;border-collapse:collapse;font-size:12px;}
+.tbl th{font-size:10.5px;font-weight:600;color:#aaa;padding:7px 8px;border-bottom:1px solid #eee;text-align:center;white-space:nowrap;}
+.tbl th:first-child{text-align:left;}
+.tbl td{padding:6px 8px;border-bottom:1px solid #f5f4f1;text-align:center;}
+.tbl td:first-child{text-align:left;font-weight:500;font-size:11px;}
+.tbl tr.cur td{background:#F0F7FF;}.tbl tr.cur td:first-child{color:var(--alpha);}
+.tbl tr.tot td{font-weight:600;background:var(--surf)!important;border-top:1px solid var(--border);}
+.pv{color:var(--pos);font-weight:500;}.nv{color:var(--neg);font-weight:500;}
+.prog{height:5px;background:#eee;border-radius:3px;margin-top:8px;overflow:hidden;}
+.progf{height:100%;border-radius:3px;transition:width .4s;}
+.rg{display:grid;grid-template-columns:repeat(auto-fit,minmax(168px,1fr));gap:10px;}
+.rc{border:1px solid var(--border);border-radius:9px;padding:13px 15px;}
+.rn{font-size:13px;font-weight:600;margin-bottom:8px;}
+.rr{display:flex;justify-content:space-between;font-size:12px;color:#999;margin-bottom:4px;}
+.rr b{color:#1a1a18;font-weight:500;}
+.rsep{font-size:10px;color:#ccc;margin:8px 0 5px;letter-spacing:.04em;text-transform:uppercase;}
+.senbar{height:13px;display:flex;border-radius:4px;overflow:hidden;margin:7px 0 5px;}
+.senseg{display:flex;align-items:center;justify-content:center;font-size:9px;color:rgba(255,255,255,.9);font-weight:600;}
+.leg{display:flex;flex-wrap:wrap;gap:10px;margin-bottom:10px;}
+.legitem{display:flex;align-items:center;gap:5px;font-size:11px;color:#888;}
+.legdot{width:10px;height:10px;border-radius:2px;flex-shrink:0;}
+.twocol{display:grid;grid-template-columns:1fr 1fr;gap:12px;}
+@media(max-width:700px){.twocol,.sg,.rg{grid-template-columns:1fr;}}
+</style>
+</head>
+<body>
+<div class="topbar">
+  <div class="brand">
+    <div class="bi">📊</div>
+    <div>
+      <div class="bn">HR Dashboard 2026 — Đất Xanh Miền Trung</div>
+      <div class="bs" id="sync-lbl">Đang tải dữ liệu…</div>
+    </div>
+  </div>
+  <div class="tbr">
+    <button class="rbtn" onclick="loadData()">↻ Tải lại</button>
+    <label>Kỳ báo cáo:</label>
+    <select class="kysel" id="kysel" onchange="render()"></select>
+    <span class="pill" id="pill">—</span>
+  </div>
+</div>
+<div class="page">
+  <div id="loader" class="loader"><div class="spinner"></div><div>Đang kết nối Google Sheets…</div></div>
+  <div id="app" style="display:none">
+    <div class="tabs">
+      <button class="tab on" onclick="sw('ov')">Tổng quan</button>
+      <button class="tab" onclick="sw('rec')">Tuyển dụng</button>
+      <button class="tab" onclick="sw('kpi')">KPI Chuyên viên</button>
+      <button class="tab" onclick="sw('hlth')">Sức khỏe sàn</button>
+    </div>
+    <div id="t-ov"></div>
+    <div id="t-rec" style="display:none"></div>
+    <div id="t-kpi" style="display:none"></div>
+    <div id="t-hlth" style="display:none"></div>
+  </div>
+</div>
+<script src="https://cdnjs.cloudflare.com/ajax/libs/Chart.js/4.4.1/chart.umd.js"></script>
+<script>
+/* ══ CONFIG ══ */
+const CSV_MASTER = 'https://docs.google.com/spreadsheets/d/e/2PACX-1vQe1hbFw434ybPhVzOC8zbtOdnXM_rYiJGlVkBDIVg82jrLkDMpv_aMe9MZ7ys6s-FnaKpHN4y8L0L6/pub?gid=1970873816&single=true&output=csv';
+
+/* ══ STATE ══ */
+let ALL=[], MONTHLY=[], KY_LIST=[], curTab='ov', charts={};
+const SAN={
+  Alpha:{k:'Alpha',color:'#185FA5',bg:'#E8F2FB',name:'Sàn Alpha',match:['Sàn KD Alpha']},
+  CB:   {k:'CB',   color:'#3B6D11',bg:'#EBF4DE',name:'Sàn Chiến Binh',match:['Sàn KD Chiến Binh']},
+  DP:   {k:'DP',   color:'#854F0B',bg:'#FBF0DC',name:'Sàn Đột Phá',match:['Sàn KD Đột phá','Sàn KD Đột Phá']},
+  Hue:  {k:'Hue',  color:'#533AB7',bg:'#EEEDFE',name:'Sàn Huế',match:['Sàn KD Huế']},
+};
+
+/* ══ CSV PARSER ══ */
+async function fetchCSV(url){
+  const r=await fetch(url); if(!r.ok) throw new Error('HTTP '+r.status);
+  return parseCSV(await r.text());
+}
+function parseCSV(txt){
+  const lines=txt.trim().split('\n'), hdr=csvRow(lines[0]);
+  return lines.slice(1).filter(l=>l.trim()).map(l=>{
+    const v=csvRow(l),o={};
+    hdr.forEach((h,i)=>o[h.trim()]=clean(v[i]));
+    return o;
+  });
+}
+function csvRow(s){
+  const r=[];let c='',q=false;
+  for(let i=0;i<s.length;i++){
+    if(s[i]==='"'){q=!q;}else if(s[i]===','&&!q){r.push(c);c='';}else c+=s[i];
+  }r.push(c);return r;
+}
+function clean(v){return(v||'').replace(/^"|"$/g,'').trim();}
+function parseDate(s){
+  if(!s)return null;
+  const p=s.split('/');
+  if(p.length===3)return new Date(parseInt(p[2]),parseInt(p[1])-1,parseInt(p[0]));
+  return null;
+}
+function nDay(d){return d?Math.round((d.getTime()-new Date('2026-01-01').getTime())/86400000):0;}
+
+/* ══ KỲ KD LOGIC ══ */
+// Kỳ KD MM/YYYY: từ 26/(MM-1) đến 25/MM
+function dateToKy(d){
+  if(!d)return null;
+  let m=d.getMonth()+1,y=d.getFullYear();
+  // nếu ngày >= 26: kỳ của tháng sau
+  if(d.getDate()>=26){m++;if(m>12){m=1;y++;}}
+  return `Kỳ KD ${String(m).padStart(2,'0')}/${y}`;
+}
+function kyStart(ky){// returns Date of 26th of prev month
+  const [,mm,yy]=ky.match(/(\d+)\/(\d+)/)||[];
+  if(!mm)return null;
+  let m=parseInt(mm)-1,y=parseInt(yy);
+  if(m<1){m=12;y--;}
+  return new Date(y,m-1,26);
+}
+function kyEnd(ky){// returns Date of 25th of curr month
+  const [,mm,yy]=ky.match(/(\d+)\/(\d+)/)||[];
+  if(!mm)return null;
+  return new Date(parseInt(yy),parseInt(mm)-1,25);
+}
+function gen2026Ky(){
+  const list=[];
+  for(let m=1;m<=12;m++) list.push(`Kỳ KD ${String(m).padStart(2,'0')}/2026`);
+  return list;
+}
+
+/* ══ MAP SÀN ══ */
+function getSanKey(phong){
+  for(const[k,s] of Object.entries(SAN))
+    for(const m of s.match) if(phong.includes(m)||phong===m) return k;
+  return null;
+}
+function getHRkey(hr){
+  const h=(hr||'').toLowerCase().trim();
+  if(h.includes('hạnh')||h.includes('hanh')) return 'mh';
+  if(h.includes('linh')) return 'nl';
+  if(h.includes('vũ')||h.includes('vu')) return 'lv';
+  if(h.includes('hiền')||h.includes('hien')) return 'hien';
+  if(h.includes('giới thiệu')||h.includes('gt')) return 'gt';
+  if(h.includes('cũ')||h.includes('cu')||h.includes('cv cũ')) return 'cucu';
+  return 'cucu'; // default
+}
+
+/* ══ PROCESS DATA ══ */
+function processData(rows){
+  ALL=rows.filter(r=>r['ID Nhân viên']||r['ID Nhân viên']!=='');
+  KY_LIST=gen2026Ky();
+
+  MONTHLY=KY_LIST.map(ky=>{
+    const kStart=kyStart(ky), kEnd=kyEnd(ky);
+    const today=new Date();
+
+    // Tuyển trong kỳ = vào làm trong khoảng kStart..kEnd (theo Kỳ KD vào làm)
+    const tuyen=ALL.filter(r=>r['Kỳ KD vào làm']===ky);
+    // Nghỉ trong kỳ = nghỉ việc với kỳ nghỉ = ky
+    const nghi=ALL.filter(r=>r['Kỳ KD nghỉ việc']===ky);
+    // Còn làm <= 25: tuyển trong kỳ, không nghỉ trước ngày 25 của tháng kỳ
+    const con25=tuyen.filter(r=>{
+      if(r['Trạng thái']==='Nghỉ việc'){
+        const nd=parseDate(r['Ngày thôi việc']);
+        return nd && nd>kEnd; // nghỉ sau ngày 25 = vẫn tính
+      }
+      return true;
+    });
+
+    // HC cuối kỳ = đang làm + vào trước ngày 25, chưa nghỉ hoặc nghỉ sau kEnd
+    const hcCuoiKy=ALL.filter(r=>{
+      const vd=parseDate(r['Ngày vào làm']);
+      if(!vd||vd>kEnd) return false;
+      const tt=r['Trạng thái']||'';
+      if(tt==='Đang làm việc'||tt==='Chờ nhận việc') return true;
+      const nd=parseDate(r['Ngày thôi việc']);
+      return nd && nd>kEnd;
+    });
+
+    // Tuyển theo sàn
+    const bySan={};
+    for(const k of Object.keys(SAN)){
+      const t=tuyen.filter(r=>getSanKey(r['Phòng/Ban'])===k);
+      const n=nghi.filter(r=>getSanKey(r['Phòng/Ban'])===k);
+      const c=con25.filter(r=>getSanKey(r['Phòng/Ban'])===k);
+      bySan[k]={t:t.length,n:n.length,cl25:c.length};
+    }
+
+    // Tuyển theo CVTD
+    const byCV={mh:0,nl:0,lv:0,hien:0,cucu:0,gt:0};
+    const byCVcl25={mh:0,nl:0,lv:0,hien:0,cucu:0,gt:0};
+    tuyen.forEach(r=>{
+      const k=getHRkey(r['HR phụ trách']);
+      byCV[k]=(byCV[k]||0)+1;
+    });
+    con25.forEach(r=>{
+      const k=getHRkey(r['HR phụ trách']);
+      byCVcl25[k]=(byCVcl25[k]||0)+1;
+    });
+
+    return{
+      ky,t:tuyen.length,n:nghi.length,
+      hc:hcCuoiKy.length,con25:con25.length,
+      net:tuyen.length-nghi.length,
+      san:bySan,cv:byCV,cvcl25:byCVcl25,
+      isEmpty:tuyen.length===0&&nghi.length===0,
+    };
+  });
+}
+
+/* ══ LOAD ══ */
+async function loadData(){
+  document.getElementById('loader').style.display='flex';
+  document.getElementById('app').style.display='none';
+  document.getElementById('sync-lbl').textContent='Đang kết nối Google Sheets…';
+  try{
+    const rows=await fetchCSV(CSV_MASTER);
+    processData(rows);
+    buildDropdown();
+    document.getElementById('sync-lbl').textContent='Cập nhật lúc '+new Date().toLocaleTimeString('vi-VN',{hour:'2-digit',minute:'2-digit'});
+    document.getElementById('loader').style.display='none';
+    document.getElementById('app').style.display='block';
+    render();
+  }catch(e){
+    document.getElementById('loader').innerHTML=`<div class="errbox"><h3>⚠️ Lỗi tải dữ liệu</h3><p>${e.message}</p><button onclick="loadData()" style="margin-top:12px;padding:7px 16px;border:1px solid #ddd;border-radius:7px;cursor:pointer;background:#fff;">↻ Thử lại</button></div>`;
+  }
+}
+
+function buildDropdown(){
+  const sel=document.getElementById('kysel');
+  sel.innerHTML='';
+  // Kỳ cuối có data
+  let lastWithData=0;
+  MONTHLY.forEach((m,i)=>{if(!m.isEmpty)lastWithData=i;});
+  MONTHLY.forEach((m,i)=>{
+    const o=document.createElement('option');
+    o.value=i;o.textContent=m.ky+(m.isEmpty?' (chưa có data)':'');
+    if(i===lastWithData)o.selected=true;
+    sel.appendChild(o);
+  });
+}
+
+/* ══ HELPERS ══ */
+const cidx=()=>parseInt(document.getElementById('kysel').value||0);
+const pct=(v,t)=>t>0?Math.round(v/t*100):0;
+const cv=(v)=>v>0?'pv':v<0?'nv':'';
+const fmt=(v)=>v>0?'+'+v:String(v);
+const ytdF=(field,i)=>MONTHLY.slice(0,i+1).reduce((s,m)=>s+(m[field]||0),0);
+const ytdSan=(sk,field,i)=>MONTHLY.slice(0,i+1).reduce((s,m)=>s+(m.san[sk]?m.san[sk][field]:0),0);
+const ytdCV=(cvk,field,i)=>MONTHLY.slice(0,i+1).reduce((s,m)=>s+(field==='t'?m.cv[cvk]||0:m.cvcl25[cvk]||0),0);
+function dc(id){if(charts[id]){charts[id].destroy();delete charts[id];}}
+
+/* ══ TABS ══ */
+function sw(tab){
+  curTab=tab;
+  ['ov','rec','kpi','hlth'].forEach(t=>document.getElementById('t-'+t).style.display=t===tab?'':'none');
+  document.querySelectorAll('.tab').forEach((el,i)=>el.classList.toggle('on',['ov','rec','kpi','hlth'][i]===tab));
+  render();
+}
+function render(){
+  if(!MONTHLY.length)return;
+  const i=cidx(),d=MONTHLY[i];
+  document.getElementById('pill').textContent=d.ky;
+  const ytdT=ytdF('t',i),ytdN=ytdF('n',i),ytdC=ytdF('con25',i);
+  if(curTab==='ov')   drawOV(i,d,ytdT,ytdN,ytdC);
+  if(curTab==='rec')  drawREC(i,d,ytdT,ytdN);
+  if(curTab==='kpi')  drawKPI(i,d,ytdT,ytdC);
+  if(curTab==='hlth') drawHLTH(i,d);
+}
+
+/* ══ TAB 1: TỔNG QUAN ══ */
+function drawOV(i,d,ytdT,ytdN,ytdC){
+  const nghiR=d.hc>0?((d.n/d.hc)*100).toFixed(1):0;
+  document.getElementById('t-ov').innerHTML=`
+  <div class="s">
+    <div class="strow">
+      <span class="st">Tổng quan — ${d.ky}</span>
+      <span class="badge bi2">Kỳ ${i+1}/${MONTHLY.length}</span>
+    </div>
+    <div class="kg">
+      <div class="kc"><div class="kl">Tổng nhân sự</div><div class="kv">${d.hc}</div><div class="ks">Cuối kỳ (≤ ngày 25)</div></div>
+      <div class="kc"><div class="kl">Tuyển kỳ</div><div class="kv pos">+${d.t}</div><div class="ks">Nhân sự mới vào</div></div>
+      <div class="kc"><div class="kl">Nghỉ kỳ</div><div class="kv neg">-${d.n}</div><div class="ks">Thôi việc</div></div>
+      <div class="kc"><div class="kl">Net tháng</div><div class="kv ${cv(d.net)}">${fmt(d.net)}</div><div class="ks">Biến động thuần</div></div>
+      <div class="kc"><div class="kl">Còn làm ≤ 25</div><div class="kv ${d.con25>0?'pos':'warn'}">${d.con25}</div><div class="ks">Tính KPI tháng</div></div>
+      <div class="kc"><div class="kl">Tỷ lệ nghỉ</div><div class="kv ${parseFloat(nghiR)>20?'neg':'warn'}">${nghiR}%</div><div class="ks">Nghỉ / tổng HC</div></div>
+    </div>
+  </div>
+  <div class="twocol">
+    <div class="s">
+      <div class="st">Lũy kế YTD (${i+1} kỳ)</div>
+      <div class="kg" style="grid-template-columns:1fr 1fr 1fr;">
+        <div class="kc"><div class="kl">Tuyển LK</div><div class="kv pos">${ytdT}</div></div>
+        <div class="kc"><div class="kl">Nghỉ LK</div><div class="kv neg">${ytdN}</div></div>
+        <div class="kc"><div class="kl">Còn≤25 LK</div><div class="kv">${ytdC}</div></div>
+      </div>
+    </div>
+    <div class="s">
+      <div class="st">Biến động sàn KD — ${d.ky}</div>
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:8px;">
+        ${Object.entries(SAN).map(([k,s])=>`
+          <div style="padding:8px;background:${s.bg};border-radius:8px;">
+            <div style="font-size:11px;font-weight:600;color:${s.color};margin-bottom:4px;">${s.name}</div>
+            <div style="font-size:12px;color:#555;">↑${d.san[k].t} ↓${d.san[k].n} ≤25:${d.san[k].cl25}</div>
+          </div>`).join('')}
+      </div>
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Lũy kế tuyển / nghỉ — 2026</div>
+    <div class="leg">
+      <div class="legitem"><div class="legdot" style="background:#185FA5"></div>Lũy kế tuyển</div>
+      <div class="legitem"><div class="legdot" style="background:#A32D2D"></div>Lũy kế nghỉ</div>
+      <div class="legitem"><div class="legdot" style="background:rgba(24,95,165,.25)"></div>Tuyển kỳ</div>
+    </div>
+    <div style="position:relative;height:200px;"><canvas id="cLK"></canvas></div>
+  </div>`;
+  dc('cLK');
+  const lkT=MONTHLY.map((_,j)=>MONTHLY.slice(0,j+1).reduce((s,m)=>s+m.t,0));
+  const lkN=MONTHLY.map((_,j)=>MONTHLY.slice(0,j+1).reduce((s,m)=>s+m.n,0));
+  charts['cLK']=new Chart(document.getElementById('cLK'),{
+    type:'line',
+    data:{labels:MONTHLY.map(m=>m.ky.replace('Kỳ KD ','')),
+      datasets:[
+        {label:'LK Tuyển',data:lkT,borderColor:'#185FA5',backgroundColor:'rgba(24,95,165,.07)',tension:.35,fill:true,pointRadius:3},
+        {label:'LK Nghỉ', data:lkN,borderColor:'#A32D2D',backgroundColor:'rgba(163,45,45,.05)',tension:.35,fill:true,borderDash:[5,3],pointRadius:3},
+        {label:'Tuyển kỳ',data:MONTHLY.map(m=>m.t),type:'bar',backgroundColor:'rgba(24,95,165,.18)',borderRadius:4,yAxisID:'y2'},
+      ]},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{y:{beginAtZero:true},y2:{beginAtZero:true,position:'right',grid:{display:false}}}}
+  });
+}
+
+/* ══ TAB 2: TUYỂN DỤNG ══ */
+function drawREC(i,d,ytdT,ytdN){
+  const maxT=Math.max(...MONTHLY.map(m=>m.t),1);
+  document.getElementById('t-rec').innerHTML=`
+  <div class="s">
+    <div class="strow">
+      <span class="st">Tuyển / Nghỉ từng kỳ</span>
+      <span class="badge bi2">YTD: +${ytdT} / -${ytdN}</span>
+    </div>
+    ${MONTHLY.map((m,j)=>{const iC=j===i;return`<div class="brow">
+      <div class="blbl">${m.ky.replace('Kỳ KD ','')}</div>
+      <div class="btrk"><div class="bfl" style="width:${pct(m.t,maxT)}%;background:${iC?'#185FA5':'#B5D4F4'}">${m.t>2?m.t:''}</div></div>
+      <div class="bval" style="color:${iC?'#185FA5':'#777'}">${m.t}</div>
+      <div class="bneg2">-${m.n}</div>
+      <div class="bnote">≤25:${m.con25}</div>
+    </div>`;}).join('')}
+  </div>
+  <div class="twocol">
+    <div class="s">
+      <div class="st">Theo sàn KD — ${d.ky}</div>
+      ${Object.entries(SAN).map(([k,s])=>`<div class="brow">
+        <div class="blbl">${s.name}</div>
+        <div class="btrk"><div class="bfl" style="width:${pct(d.san[k].t,Math.max(d.t,1))}%;background:${s.color}">${d.san[k].t>0?d.san[k].t:''}</div></div>
+        <div class="bval">${d.san[k].t}</div>
+        <div class="bnote">≤25:${d.san[k].cl25}</div>
+      </div>`).join('')}
+    </div>
+    <div class="s">
+      <div class="st">Theo CVTD — ${d.ky}</div>
+      ${[['Mỹ Hạnh','mh','#185FA5'],['Nhật Linh','nl','#3B6D11'],['Lê Vũ','lv','#854F0B'],['CV cũ','cucu','#533AB7'],['Giới thiệu','gt','#888']].map(([nm,k,c])=>`<div class="brow">
+        <div class="blbl">${nm}</div>
+        <div class="btrk"><div class="bfl" style="width:${pct(d.cv[k]||0,Math.max(d.t,1))}%;background:${c}">${(d.cv[k]||0)>0?d.cv[k]:''}</div></div>
+        <div class="bval">${d.cv[k]||0}</div>
+      </div>`).join('')}
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Biểu đồ tuyển theo sàn — từng kỳ</div>
+    <div class="leg">${Object.entries(SAN).map(([k,s])=>`<div class="legitem"><div class="legdot" style="background:${s.color}"></div>${s.name}</div>`).join('')}</div>
+    <div style="position:relative;height:190px;"><canvas id="cSan"></canvas></div>
+  </div>`;
+  dc('cSan');
+  charts['cSan']=new Chart(document.getElementById('cSan'),{
+    type:'bar',
+    data:{labels:MONTHLY.map(m=>m.ky.replace('Kỳ KD ','')),
+      datasets:Object.entries(SAN).map(([k,s])=>({label:s.name,data:MONTHLY.map(m=>m.san[k].t),backgroundColor:s.color+'aa'}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}
+  });
+}
+
+/* ══ TAB 3: KPI ══ */
+function drawKPI(i,d,ytdT,ytdC){
+  const cvs=[
+    {k:'mh',name:'Mỹ Hạnh',color:'#185FA5',target:12},
+    {k:'nl',name:'Nhật Linh',color:'#3B6D11',target:12},
+    {k:'lv',name:'Lê Vũ',color:'#854F0B',target:12},
+    {k:'hien',name:'Hiền',color:'#533AB7',target:6},
+  ];
+  document.getElementById('t-kpi').innerHTML=`
+  <div class="s">
+    <div class="strow">
+      <span class="st">KPI chuyên viên tuyển dụng — ${d.ky}</span>
+      <span style="font-size:11px;color:#bbb;">KPI = NS còn làm đến ngày 25 / target. Kỳ KD: 26 tháng trước → 25 tháng này</span>
+    </div>
+    <div class="rg">
+      ${cvs.map(c=>{
+        const tTh=d.cv[c.k]||0,cTh=d.cvcl25[c.k]||0;
+        const rTh=c.target>0?Math.round(cTh/c.target*100):0;
+        const lkT=ytdCV(c.k,'t',i),lkC=ytdCV(c.k,'cl25',i);
+        const kLK=c.target*(i+1),rLK=kLK>0?Math.round(lkC/kLK*100):0;
+        return`<div class="rc">
+          <div class="rn" style="color:${c.color}">${c.name}</div>
+          <div class="rsep">Kỳ này</div>
+          <div class="rr"><span>Tuyển</span><b>${tTh}</b></div>
+          <div class="rr"><span>Còn ≤25</span><b style="color:${c.color};font-size:15px">${cTh}</b></div>
+          <div class="rr"><span>Target</span><b>${c.target}</b></div>
+          <div class="rr"><span>Đạt KPI</span><b class="${rTh>=50?'pv':'nv'}">${rTh}%</b></div>
+          <div class="prog"><div class="progf" style="width:${Math.min(rTh,100)}%;background:${c.color}"></div></div>
+          <div class="rsep" style="margin-top:10px;">Lũy kế YTD</div>
+          <div class="rr"><span>Tuyển LK</span><b>${lkT}</b></div>
+          <div class="rr"><span>CL25 LK</span><b style="color:${c.color}">${lkC}</b></div>
+          <div class="rr"><span>Target LK</span><b>${kLK}</b></div>
+          <div class="rr"><span>Đạt KPI LK</span><b class="${rLK>=50?'pv':'nv'}">${rLK}%</b></div>
+        </div>`;
+      }).join('')}
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Bảng chi tiết — tuyển | còn ≤25 từng kỳ</div>
+    <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr>
+        <th>Kỳ KD</th><th>Tổng tuyển</th><th>Còn ≤25</th>
+        ${cvs.map(c=>`<th style="color:${c.color}">${c.name}<br><small>t|≤25</small></th>`).join('')}
+        <th>CV cũ</th><th>G.thiệu</th>
+      </tr></thead>
+      <tbody>
+      ${MONTHLY.slice(0,i+1).map((m,j)=>`<tr ${j===i?'class="cur"':''}>
+        <td>${m.ky.replace('Kỳ KD ','')}</td>
+        <td>${m.t}</td><td><b>${m.con25}</b></td>
+        ${cvs.map(c=>`<td>${m.cv[c.k]||0}|<b>${m.cvcl25[c.k]||0}</b></td>`).join('')}
+        <td>${m.cv.cucu||0}</td><td>${m.cv.gt||0}</td>
+      </tr>`).join('')}
+      <tr class="tot">
+        <td>Lũy kế</td><td>${ytdT}</td><td><b>${ytdC}</b></td>
+        ${cvs.map(c=>`<td>${ytdCV(c.k,'t',i)}|<b>${ytdCV(c.k,'cl25',i)}</b></td>`).join('')}
+        <td>—</td><td>—</td>
+      </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Biểu đồ tuyển theo CVTD — từng kỳ</div>
+    <div style="position:relative;height:190px;"><canvas id="cRec"></canvas></div>
+  </div>`;
+  dc('cRec');
+  charts['cRec']=new Chart(document.getElementById('cRec'),{
+    type:'bar',
+    data:{labels:MONTHLY.slice(0,i+1).map(m=>m.ky.replace('Kỳ KD ','')),
+      datasets:cvs.map(c=>({label:c.name,data:MONTHLY.slice(0,i+1).map(m=>m.cv[c.k]||0),backgroundColor:c.color+'bb'}))},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},scales:{x:{stacked:true},y:{stacked:true,beginAtZero:true}}}
+  });
+}
+
+/* ══ TAB 4: SỨC KHỎE SÀN ══ */
+const SEN_COLORS={
+  Alpha:{'<6th':'#B5D4F4','6-12th':'#85B7EB','1-2nam':'#378ADD','>=2nam':'#0C447C'},
+  CB:   {'<6th':'#C0DD97','6-12th':'#639922','1-2nam':'#3B6D11','>=2nam':'#27500A'},
+  DP:   {'<6th':'#FAC775','6-12th':'#BA7517','1-2nam':'#854F0B','>=2nam':'#633806'},
+  Hue:  {'<6th':'#AFA9EC','6-12th':'#7F77DD','1-2nam':'#534AB7','>=2nam':'#3C3489'},
+};
+const BKTS=['<6th','6-12th','1-2nam','>=2nam'];
+const BKTL={'<6th':'<6 tháng','6-12th':'6–12 tháng','1-2nam':'1–2 năm','>=2nam':'≥2 năm'};
+
+function computeSeniority(sanKey){
+  const phongMatch=SAN[sanKey].match;
+  const staff=ALL.filter(r=>{
+    const p=r['Phòng/Ban']||'';
+    const tt=r['Trạng thái']||'';
+    return phongMatch.some(m=>p.includes(m)||p===m)&&(tt==='Đang làm việc');
+  });
+  const out={'<6th':0,'6-12th':0,'1-2nam':0,'>=2nam':0};
+  staff.forEach(r=>{
+    const days=parseFloat((r['Thâm niên (ngày)']||r['Thâm niên (Ngày)']||'0').replace(/\./g,'').replace(',','.'))||0;
+    const b=days<180?'<6th':days<365?'6-12th':days<730?'1-2nam':'>=2nam';
+    out[b]++;
+  });
+  return{counts:out,total:staff.length};
+}
+
+function drawHLTH(i,d){
+  document.getElementById('t-hlth').innerHTML=`
+  <div class="s">
+    <div class="st">Sức khỏe từng sàn — ${d.ky}</div>
+    <div class="sg">
+    ${Object.entries(SAN).map(([k,s])=>{
+      const sd=d.san[k];
+      const net=sd.t-sd.n;
+      const retain=sd.t>0?Math.round(sd.cl25/sd.t*100):0;
+      const sen=computeSeniority(k);
+      const barSegs=BKTS.filter(b=>sen.counts[b]>0).map(b=>{
+        const p=sen.total>0?Math.round(sen.counts[b]/sen.total*100):0;
+        return`<div class="senseg" style="width:${p}%;background:${SEN_COLORS[k][b]}">${p>12?p+'%':''}</div>`;
+      }).join('');
+      const legSegs=BKTS.filter(b=>sen.counts[b]>0).map(b=>{
+        const p=sen.total>0?Math.round(sen.counts[b]/sen.total*100):0;
+        return`<div class="legitem"><div class="legdot" style="background:${SEN_COLORS[k][b]}"></div>${BKTL[b]} ${p}% (${sen.counts[b]})</div>`;
+      }).join('');
+      return`<div class="sc" style="border-left:3px solid ${s.color}">
+        <div class="sn"><span class="sd" style="background:${s.color}"></span>${s.name}</div>
+        <div style="display:grid;grid-template-columns:1fr 1fr 1fr;gap:6px;margin-bottom:10px;">
+          <div class="kc" style="padding:8px;"><div class="kl">Tuyển</div><div class="kv pos" style="font-size:19px">+${sd.t}</div></div>
+          <div class="kc" style="padding:8px;"><div class="kl">Nghỉ</div><div class="kv neg" style="font-size:19px">-${sd.n}</div></div>
+          <div class="kc" style="padding:8px;"><div class="kl">≤25</div><div class="kv" style="font-size:19px;color:${s.color}">${sd.cl25}</div></div>
+        </div>
+        <div class="sr"><span>Giữ chân</span><b class="${retain>=50?'pv':'nv'}">${retain}%</b></div>
+        <div class="sr"><span>Net kỳ</span><b class="${cv(net)}">${fmt(net)}</b></div>
+        <hr class="d">
+        <div style="font-size:10px;color:#bbb;margin-bottom:4px;">THÂM NIÊN ĐANG LÀM VIỆC (${sen.total} người)</div>
+        ${sen.total>0?`<div class="senbar">${barSegs}</div><div class="leg" style="gap:6px;margin-top:4px;">${legSegs}</div>`:'<div style="font-size:11px;color:#ccc;padding:6px 0;">Không có data</div>'}
+      </div>`;
+    }).join('')}
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Lịch sử tuyển / nghỉ theo sàn</div>
+    <div style="overflow-x:auto;">
+    <table class="tbl">
+      <thead><tr>
+        <th>Kỳ</th>
+        ${Object.entries(SAN).map(([k,s])=>`<th style="color:${s.color}">${s.name}<br><small>↑ tuyển / ↓ nghỉ</small></th>`).join('')}
+      </tr></thead>
+      <tbody>
+      ${MONTHLY.slice(0,i+1).map((m,j)=>`<tr ${j===i?'class="cur"':''}>
+        <td>${m.ky.replace('Kỳ KD ','')}</td>
+        ${Object.keys(SAN).map(k=>`<td><span class="pv">+${m.san[k].t}</span> / <span class="nv">-${m.san[k].n}</span></td>`).join('')}
+      </tr>`).join('')}
+      <tr class="tot">
+        <td>Tổng LK</td>
+        ${Object.keys(SAN).map(k=>`<td>+${ytdSan(k,'t',i)} / -${ytdSan(k,'n',i)}</td>`).join('')}
+      </tr>
+      </tbody>
+    </table>
+    </div>
+  </div>
+  <div class="s">
+    <div class="st">Radar so sánh sàn — ${d.ky}</div>
+    <div class="leg">${Object.entries(SAN).map(([k,s])=>`<div class="legitem"><div class="legdot" style="background:${s.color}"></div>${s.name}</div>`).join('')}</div>
+    <div style="position:relative;height:260px;"><canvas id="cRdr"></canvas></div>
+  </div>`;
+
+  dc('cRdr');
+  const totalT=Math.max(Object.values(d.san).reduce((s,v)=>s+v.t,0),1);
+  charts['cRdr']=new Chart(document.getElementById('cRdr'),{
+    type:'radar',
+    data:{labels:['Tuyển kỳ','Giữ chân %','Ít nghỉ','Còn ≤25','Tỷ trọng'],
+      datasets:Object.entries(SAN).map(([k,s])=>{
+        const sd=d.san[k];
+        const ret=sd.t>0?Math.round(sd.cl25/sd.t*100):0;
+        const lowN=Math.max(100-sd.n*10,0);
+        return{label:s.name,data:[Math.min(sd.t*8,100),ret,lowN,Math.min(sd.cl25*12,100),Math.round(sd.t/totalT*100)],
+          borderColor:s.color,backgroundColor:s.color+'20',pointBackgroundColor:s.color,pointRadius:4};
+      })},
+    options:{responsive:true,maintainAspectRatio:false,plugins:{legend:{display:false}},
+      scales:{r:{beginAtZero:true,max:100,ticks:{font:{size:10},stepSize:25}}}}
+  });
+}
+
+/* ══ BOOT ══ */
+loadData();
+</script>
+</body>
+</html>
